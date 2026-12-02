@@ -4,7 +4,7 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
-import { ChevronIcon } from '@/components/icons';
+import { ChevronIcon, PlusIcon } from '@/components/icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { TransactionRow } from '@/components/TransactionRow';
 import { addDays, startOfDay } from '@/core/dates';
@@ -69,6 +69,17 @@ export default function HistoryScreen() {
             ))}
           </View>
         )}
+        {/* Forgot something? Log it on this day. */}
+        <Pressable
+          onPress={() => router.push({ pathname: '/add', params: { day: String(day) } })}
+          accessibilityRole="button"
+          accessibilityLabel={isToday ? 'Add an expense for today' : `Add an expense for ${label}`}
+          style={[styles.addDay, { borderColor: theme.colors.primary, borderRadius: theme.radius.full }]}>
+          <PlusIcon color={theme.colors.primary} size={18} />
+          <AppText variant="titleSmall" color="primary" style={{ fontFamily: theme.font('600') }}>
+            {isToday ? 'Add to today' : 'Add to this day'}
+          </AppText>
+        </Pressable>
       </ScrollView>
     </SafeAreaView>
   );
@@ -79,4 +90,5 @@ const styles = StyleSheet.create({
   switcher: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   arrow: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   dateBox: { alignItems: 'center', flex: 1 },
+  addDay: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 48, borderWidth: 1.5, borderStyle: 'dashed', marginTop: 4 },
 });

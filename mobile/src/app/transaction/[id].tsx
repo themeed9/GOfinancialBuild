@@ -6,6 +6,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AMOUNT_ERRORS, AmountEntry } from '@/components/AmountEntry';
 import { AppText } from '@/components/AppText';
 import { CategoryGrid } from '@/components/CategoryGrid';
+import { DayPicker } from '@/components/DayPicker';
 import { Keypad } from '@/components/Keypad';
 import { ModalHeader } from '@/components/ModalHeader';
 import { getCurrency } from '@/core/currencies';
@@ -13,6 +14,7 @@ import { applyKey, minorToInputText } from '@/core/keypad';
 import { parseAmountInput } from '@/core/money';
 import type { Transaction } from '@/core/types';
 import { confirmAction } from '@/lib/dialogs';
+import { addDays, startOfDay } from '@/core/dates';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 
@@ -44,6 +46,8 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
   const { currency } = transaction;
   const [text, setText] = useState(() => minorToInputText(transaction.amountMinor, currency));
   const [categoryId, setCategoryId] = useState(transaction.categoryId);
+  const [now] = useState(() => Date.now());
+  const [day, setDay] = useState(() => startOfDay(transaction.occurredAt));
   const [note, setNote] = useState(transaction.note);
   const [noteFocused, setNoteFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -52,7 +56,10 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
     const parsed = parseAmountInput(text, currency);
     if (!parsed.ok) return setError(AMOUNT_ERRORS[parsed.error]);
     try {
-      await updateTransaction({ ...transaction, amountMinor: parsed.minor, categoryId, note: note.trim() });
+      // Moving to another day keeps the original time of day.
+      const timeOfDay = transaction.occurredAt - startOfDay(transaction.occurredAt);
+      const occurredAt = day === startOfDay(transaction.occurredAt) ? transaction.occurredAt : Math.min(day + timeOfDay, addDays(day, 1) - 1, now);
+      await updateTransaction({ ...transaction, amountMinor: parsed.minor, categoryId, note: note.trim(), occurredAt });
       router.back();
     } catch {
       setError('Could not save. Please try again.');
@@ -72,6 +79,7 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
   return (
     <ScrollView contentContainerStyle={{ padding: theme.spacing.md, gap: theme.spacing.md }}>
       <AmountEntry text={text} currency={currency} locale={locale} message={error ?? ''} isError={error !== null} />
+      <DayPicker value={day} onChange={setDay} now={now} locale={locale} />
       <CategoryGrid selectedId={categoryId} onSelect={setCategoryId} actionHint="Selects this category" />
 
       <TextInput

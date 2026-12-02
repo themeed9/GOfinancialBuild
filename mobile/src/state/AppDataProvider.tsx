@@ -19,6 +19,8 @@ export interface NewTransaction {
   amountMinor: number;
   categoryId: string;
   note?: string;
+  /** When it was spent; defaults to now (set for back-dated entries) */
+  occurredAt?: number;
 }
 
 interface AppDataContextValue extends AppData {
@@ -96,7 +98,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   }, [db, defaults]);
 
   const addTransaction = useCallback(
-    async ({ amountMinor, categoryId, note = '' }: NewTransaction) => {
+    async ({ amountMinor, categoryId, note = '', occurredAt }: NewTransaction) => {
       const now = Date.now();
       const transaction: Transaction = {
         id: Crypto.randomUUID(),
@@ -104,7 +106,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
         currency: stateRef.current.settings.currency,
         categoryId,
         note,
-        occurredAt: now,
+        occurredAt: occurredAt ?? now,
         createdAt: now,
         updatedAt: now,
         deletedAt: null,

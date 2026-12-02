@@ -1,14 +1,16 @@
 import * as Haptics from 'expo-haptics';
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AMOUNT_ERRORS, AmountEntry } from '@/components/AmountEntry';
 import { CategoryGrid } from '@/components/CategoryGrid';
+import { DayPicker } from '@/components/DayPicker';
 import { Keypad } from '@/components/Keypad';
 import { ModalHeader } from '@/components/ModalHeader';
 import { getCurrency } from '@/core/currencies';
+import { occurredAtForDay, startOfDay } from '@/core/dates';
 import { applyKey } from '@/core/keypad';
 import { parseAmountInput } from '@/core/money';
 import { useAppData } from '@/state/AppDataProvider';
@@ -27,6 +29,10 @@ export default function QuickAddScreen() {
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
   const [noteFocused, setNoteFocused] = useState(false);
+  // History can open Add for a specific day (?day=<start of day>); otherwise today.
+  const dayParam = Number(useLocalSearchParams<{ day?: string }>().day);
+  const [now] = useState(() => Date.now());
+  const [day, setDay] = useState(() => (Number.isFinite(dayParam) && dayParam > 0 && dayParam <= now ? startOfDay(dayParam) : startOfDay(now)));
   const [error, setError] = useState<string | null>(null);
   const saving = useRef(false);
 
@@ -42,7 +48,7 @@ export default function QuickAddScreen() {
     saving.current = true;
     try {
       Keyboard.dismiss();
-      await addTransaction({ amountMinor: parsed.minor, categoryId, note: note.trim() });
+      await addTransaction({ amountMinor: parsed.minor, categoryId, note: note.trim(), occurredAt: occurredAtForDay(day, Date.now()) });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch {
@@ -62,15 +68,17 @@ export default function QuickAddScreen() {
           message={error ?? 'Tap a category to save'}
           isError={error !== null}
         />
+        <DayPicker value={day} onChange={setDay} now={now} locale={settings.locale} />
+        <CategoryGrid onSelect={saveWithCategory} actionHint="Saves the expense in this category" />
         <TextInput
           value={note}
           onChangeText={setNote}
           onFocus={() => setNoteFocused(true)}
           onBlur={() => setNoteFocused(false)}
-          placeholder="Description (optional) — e.g. Bus to work"
+          placeholder="Description (optional)"
           placeholderTextColor={theme.colors.outline}
           accessibilityLabel="Description"
-          accessibilityHint="Optional. Tap a category to save."
+          accessibilityHint="Optional. Fill this in before tapping a category."
           maxLength={MAX_NOTE_LENGTH}
           returnKeyType="done"
           maxFontSizeMultiplier={2}
@@ -88,7 +96,6 @@ export default function QuickAddScreen() {
             },
           ]}
         />
-        <CategoryGrid onSelect={saveWithCategory} actionHint="Saves the expense in this category" />
         <View style={styles.spacer} />
         <Keypad
           allowDecimal={getCurrency(settings.currency).decimals > 0}

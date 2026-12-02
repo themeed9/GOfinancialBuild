@@ -114,3 +114,20 @@ export function weeksOfMonth(
 export function inRange(time: number, range: DateRange): boolean {
   return time >= range.start && time < range.end;
 }
+
+/** The `count` most recent days, newest first (today, yesterday, …), as day starts. */
+export function recentDays(now: number, count: number): number[] {
+  const today = startOfDay(now);
+  return Array.from({ length: count }, (_, i) => addDays(today, -i));
+}
+
+/**
+ * When an entry logged "for" a given day happened: now if that day is
+ * today, otherwise the same clock time on that day (keeps a natural order).
+ */
+export function occurredAtForDay(dayStart: number, now: number): number {
+  const today = startOfDay(now);
+  if (dayStart >= today) return now;
+  const msIntoDay = now - today;
+  return Math.min(dayStart + msIntoDay, addDays(dayStart, 1) - 1);
+}
