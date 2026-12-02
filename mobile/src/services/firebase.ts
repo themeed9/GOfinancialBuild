@@ -1,10 +1,13 @@
 /**
- * Firebase is optional: without the EXPO_PUBLIC_FIREBASE_* values the app
- * runs exactly as before and every service here is a no-op.
+ * Firebase counts registered and daily-active testers (no money data).
  *
- * The values are the public web config from the Firebase console
- * (Project settings → Your apps → Web app). They are not secrets; access is
- * controlled by the Firestore rules in mobile/firebase/firestore.rules.
+ * The values are the public web config of the GOfinancial Firebase project
+ * (console: Project settings → Your apps → GoWeb). They are not secrets: they
+ * ship inside every web and phone build anyway, and access is controlled by
+ * the Firestore rules in mobile/firebase/firestore.rules.
+ *
+ * EXPO_PUBLIC_FIREBASE_* environment values, when set, override the defaults
+ * (e.g. a separate Firebase project for development).
  */
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { getApp, getApps, initializeApp, type FirebaseApp } from 'firebase/app';
@@ -12,10 +15,10 @@ import { getAuth, getReactNativePersistence, initializeAuth, type Auth } from 'f
 import { getFirestore, type Firestore } from 'firebase/firestore';
 
 const config = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY,
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN,
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID,
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID,
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY || 'AIzaSyClN70gmGQalIDz2C17WqixXLV9zJ9IagE',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN || 'gofinancial-78d53.firebaseapp.com',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID || 'gofinancial-78d53',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:1090419656417:web:a5d0d8d789c31f388b59a0',
 };
 
 export function isFirebaseConfigured(): boolean {
