@@ -1,7 +1,20 @@
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { useState } from 'react';
-import { Image, ScrollView, StyleSheet, useWindowDimensions, View, type ImageSourcePropType } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Image,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ImageSourcePropType,
+  type ScrollViewInstance,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -39,26 +52,74 @@ const PHOTO_TEXT_SOFT = 'hsla(0, 0%, 100%, 0.85)';
 const PHOTO_SCRIM = 'linear-gradient(180deg, hsla(0, 0%, 0%, 0) 35%, hsla(0, 0%, 0%, 0.55) 60%, hsla(0, 0%, 0%, 0.85) 100%)';
 const DOT_IDLE = 'hsla(0, 0%, 100%, 0.6)';
 
+/** How long each slide shows before moving on by itself. */
+const AUTO_ADVANCE_MS = 4000;
+
 /**
- * First run (V2 design): three swipeable slides, then the username step.
- * "Get Started" is on every slide so nobody has to swipe through them all.
+ * First run (V2 design): three slides that move from the first to the third
+ * by themselves, and can be swiped back and forth or picked with the dots.
+ * "Get Started" is on every slide so nobody has to wait for them all.
+ * Auto-advance stops once the user swipes, and is off when Reduce Motion or
+ * a screen reader is on, so nobody is rushed.
  */
 export default function WelcomeScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { width } = useWindowDimensions();
+  const scroller = useRef<ScrollViewInstance>(null);
   const [index, setIndex] = useState(0);
+  const [userInControl, setUserInControl] = useState(false);
+  const [autoAllowed, setAutoAllowed] = useState(false);
+  const last = SLIDES.length - 1;
+
+  useEffect(() => {
+    let alive = true;
+    // The web can't detect screen readers (react-native-web always answers yes).
+    const screenReader = Platform.OS === 'web' ? Promise.resolve(false) : AccessibilityInfo.isScreenReaderEnabled();
+    Promise.all([AccessibilityInfo.isReduceMotionEnabled(), screenReader])
+      .then(([reduceMotion, screenReader]) => alive && setAutoAllowed(!reduceMotion && !screenReader))
+      .catch(() => alive && setAutoAllowed(true));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const goTo = (i: number) => {
+    const target = Math.max(0, Math.min(last, i));
+    scroller.current?.scrollTo({ x: target * width, animated: true });
+    setIndex(target);
+  };
+
+  // 1 → 2 → 3, then stay on the last slide.
+  useEffect(() => {
+    if (!autoAllowed || userInControl || index >= last) return;
+    const timer = setTimeout(() => goTo(index + 1), AUTO_ADVANCE_MS);
+    return () => clearTimeout(timer);
+    // goTo only depends on width and last, both covered here.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoAllowed, userInControl, index, width]);
+
+  const onScrolled = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
+    const i = Math.round(e.nativeEvent.contentOffset.x / width);
+    if (i !== index && i >= 0 && i <= last) setIndex(i);
+  };
 
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.inverseSurface }]}>
       <StatusBar style="light" />
       <ScrollView
+        ref={scroller}
         horizontal
         pagingEnabled
+        decelerationRate="fast"
         showsHorizontalScrollIndicator={false}
-        onMomentumScrollEnd={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-        onScroll={(e) => setIndex(Math.round(e.nativeEvent.contentOffset.x / width))}
-        scrollEventThrottle={64}>
+        style={styles.root}
+        contentContainerStyle={styles.track}
+        onScrollBeginDrag={() => setUserInControl(true)}
+        onTouchStart={() => setUserInControl(true)}
+        onMomentumScrollEnd={onScrolled}
+        onScroll={onScrolled}
+        scrollEventThrottle={32}>
         {SLIDES.map((slide, i) => (
           <View
             key={slide.title}
@@ -79,13 +140,22 @@ export default function WelcomeScreen() {
         ))}
       </ScrollView>
 
-      <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: insets.bottom + theme.spacing.xl, gap: theme.spacing.xl }]}>
-        <View style={styles.dots} importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+      <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: insets.bottom + theme.spacing.xl, gap: theme.spacing.md }]}>
+        <View style={styles.dots}>
           {SLIDES.map((s, i) => (
-            <View
+            <Pressable
               key={s.title}
-              style={[styles.dot, i === index ? { width: 24, backgroundColor: theme.colors.primary } : { backgroundColor: DOT_IDLE }]}
-            />
+              onPress={() => {
+                setUserInControl(true);
+                goTo(i);
+              }}
+              accessibilityRole="button"
+              accessibilityLabel={`Show slide ${i + 1} of ${SLIDES.length}`}
+              accessibilityState={{ selected: i === index }}
+              hitSlop={8}
+              style={styles.dotTarget}>
+              <View style={[styles.dot, i === index ? { width: 24, backgroundColor: theme.colors.primary } : { backgroundColor: DOT_IDLE }]} />
+            </Pressable>
           ))}
         </View>
         <Button label="Get Started" onPress={() => router.replace('/setup/username')} style={styles.button} />
@@ -96,12 +166,14 @@ export default function WelcomeScreen() {
 
 const styles = StyleSheet.create({
   root: { flex: 1 },
-  slide: { flex: 1, justifyContent: 'flex-end' },
+  track: { flexGrow: 1 },
+  slide: { height: '100%', justifyContent: 'flex-end' },
   photo: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, width: '100%', height: '100%' },
   copy: { alignItems: 'flex-start' },
   title: { fontSize: 34, lineHeight: 40, letterSpacing: -0.5, maxWidth: 320 },
   footer: { position: 'absolute', left: 0, right: 0, bottom: 0, alignItems: 'center' },
-  dots: { flexDirection: 'row', gap: 6 },
+  dots: { flexDirection: 'row' },
+  dotTarget: { minWidth: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   dot: { width: 8, height: 8, borderRadius: 4 },
   button: { minWidth: 180 },
 });
