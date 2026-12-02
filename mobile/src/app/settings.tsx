@@ -244,7 +244,7 @@ function SettingsTab({ onLegal }: { onLegal(): void }) {
     if (!ok) return;
     await deleteAllData();
     router.dismissAll();
-    router.replace('/setup/username');
+    router.replace('/setup/welcome');
   };
 
   return (

@@ -100,6 +100,6 @@ In GitHub: **Settings → Secrets and variables → Actions → New repository s
 
 New personal Play developer accounts must run a closed test with at least 12 testers for 14 days before releasing to production.
 
-Before the first Play Store release, replace the placeholder icon and splash images in `assets/images/`, and confirm the app ID `app.gofinancial` in `app.json`. It cannot be changed after the app is published.
+App icon, adaptive icon and splash are made from `assets/images/logo.svg` (the GOfinancial mark). Before the first Play Store release, confirm the app ID `app.gofinancial` in `app.json`. It cannot be changed after the app is published.
 
 EAS cloud builds (`npx eas-cli@latest build --platform android`) remain an alternative if you set up an Expo account.

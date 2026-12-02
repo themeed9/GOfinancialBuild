@@ -37,6 +37,7 @@ Lesson from V1: *building more is not the same as strengthening the product.* Pr
 | Daily total (dashboard) | Immediate awareness after each entry |
 | Weekly glow-trend graph + recent transactions (home) | The next layer of context (V2 design A, picked by the owner) |
 | History with edit/delete | Fix mistakes; required for trust |
+| Welcome slides (first run) | Owner go-ahead, Dec 2026: three photo slides from the V2 Figma, "Get Started" on each → username |
 | Username step (first run) | Owner decision: personal touch, and the moment an anonymous user is registered |
 | Budget step (first run, **skippable**) | Owner decision; Skip goes straight to the dashboard |
 | Budget with carry-over (Insight) | Requested by the owner after V1 lost carried-over money |
@@ -46,7 +47,7 @@ Lesson from V1: *building more is not the same as strengthening the product.* Pr
 
 ### Deferred until there's evidence they're needed
 
-Visible accounts/login (built but hidden — see below) · onboarding slides and language picker (currency and language come from the device) · theme setting (follow the system) · calendar view · printable HTML report · per-transaction currency switching or conversion · bank sync · AI guidance. Do not build these without the owner's go-ahead.
+Visible accounts/login (built but hidden — see below) · language picker (the app is English-only; currency and language come from the device) · theme setting (follow the system) · calendar view · printable HTML report · per-transaction currency switching or conversion · bank sync · AI guidance. Do not build these without the owner's go-ahead.
 
 ### Architecture assumptions (stated up front this time)
 

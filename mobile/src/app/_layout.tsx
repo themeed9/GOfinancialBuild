@@ -41,6 +41,7 @@ function Navigator() {
         <Stack.Screen name="settings" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
         <Stack.Screen name="add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
+        <Stack.Screen name="setup/welcome" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="setup/username" options={{ gestureEnabled: false, animation: 'fade' }} />
         <Stack.Screen name="setup/budget" options={{ gestureEnabled: false }} />
         <Stack.Screen name="account/create" />

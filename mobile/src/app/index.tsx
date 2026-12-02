@@ -34,7 +34,7 @@ export default function HomeScreen() {
   const d = useDashboard();
   const [pickCurrency, setPickCurrency] = useState(false);
 
-  if (settings.username === null) return <Redirect href="/setup/username" />;
+  if (settings.username === null) return <Redirect href="/setup/welcome" />;
 
   const { trend } = d;
   const peak = trend.peakIndex >= 0 ? trend.days[trend.peakIndex] : null;
