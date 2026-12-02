@@ -7,7 +7,8 @@ import { AmountDisplay } from '@/components/AmountDisplay';
 import { AppText } from '@/components/AppText';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { GlowTrendChart } from '@/components/GlowTrendChart';
-import { ChevronIcon, PersonIcon, PlusIcon } from '@/components/icons';
+import { Avatar } from '@/components/Avatar';
+import { ChevronIcon, PlusIcon } from '@/components/icons';
 import { TransactionRow } from '@/components/TransactionRow';
 import { getCurrency } from '@/core/currencies';
 import { formatMoney } from '@/core/money';
@@ -52,9 +53,7 @@ export default function HomeScreen() {
             accessibilityRole="button"
             accessibilityLabel="Profile and settings"
             style={[styles.profile, { gap: spacing.sm }]}>
-            <View style={[styles.avatar, { backgroundColor: colors.primaryContainer }]}>
-              <PersonIcon color={colors.onPrimaryContainer} />
-            </View>
+            <Avatar photo={settings.photo} size={40} />
             <View>
               <AppText variant="bodySmall" color="onSurfaceVariant">
                 {greeting(d.now)}
@@ -77,9 +76,9 @@ export default function HomeScreen() {
         </View>
 
         {/* Today */}
-        <View style={styles.center}>
+        <View style={[styles.center, { marginTop: spacing.xl, marginBottom: spacing.xs }]}>
           <AmountDisplay minor={d.todayMinor} currency={d.currency} locale={d.locale} size={44} />
-          <AppText variant="bodyLarge" color="primary" style={{ fontFamily: theme.font('500') }}>
+          <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.font('500') }}>
             Total money spent today
           </AppText>
         </View>
@@ -96,7 +95,7 @@ export default function HomeScreen() {
           <View style={styles.cardTop}>
             <View>
               <AppText variant="bodySmall" color="onSurfaceVariant">
-                This week
+                Last 7 days
               </AppText>
               <AppText variant="headlineSmall" style={{ fontFamily: theme.font('700') }}>
                 {formatMoney(trend.totalMinor, d.currency, d.locale, { trimZeroFraction: true })}
@@ -168,7 +167,6 @@ const styles = StyleSheet.create({
   root: { flex: 1 },
   header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   profile: { flexDirection: 'row', alignItems: 'center', minHeight: 48 },
-  avatar: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   currency: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: 44, paddingHorizontal: 16 },
   center: { alignItems: 'center', gap: 4 },
   card: {},

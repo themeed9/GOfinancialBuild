@@ -53,8 +53,10 @@ jobs:
           EXPO_PUBLIC_FIREBASE_APP_ID: ${{ vars.EXPO_PUBLIC_FIREBASE_APP_ID }}
 
       # Single-page app: unknown paths (e.g. /insights on refresh) load the app.
-      - name: Add SPA fallback
-        run: cp dist/index.html dist/404.html && touch dist/.nojekyll
+      - name: Add SPA fallback and offline support
+        run: |
+          cp dist/index.html dist/404.html && touch dist/.nojekyll
+          node scripts/make-service-worker.mjs dist /GOfinancialBuild/
 
       - uses: actions/upload-pages-artifact@v5
         with:

@@ -12,6 +12,7 @@ import { settingsFromDevice } from '@/data/defaults';
 import { DEMO_DATA_ENABLED, demoData } from '@/data/demoSeed';
 import * as repo from '@/data/repository';
 import { forgetRegistration, registerAnonymously, reportDailyOpen } from '@/services/registration';
+import { ThemePreferenceContext } from '@/theme';
 import { appDataReducer, type AppData } from './appDataReducer';
 
 export interface NewTransaction {
@@ -232,7 +233,11 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     [state, addTransaction, updateTransaction, deleteTransaction, setBudget, updateSettings, completeUsername, deleteAllData, memberSince],
   );
 
-  return <AppDataContext.Provider value={value}>{children}</AppDataContext.Provider>;
+  return (
+    <AppDataContext.Provider value={value}>
+      <ThemePreferenceContext.Provider value={state.settings.theme}>{children}</ThemePreferenceContext.Provider>
+    </AppDataContext.Provider>
+  );
 }
 
 export function useAppData(): AppDataContextValue {

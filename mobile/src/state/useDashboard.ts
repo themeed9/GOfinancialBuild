@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { weekTrend } from '@/core/insights';
+import { recentDaysTrend } from '@/core/insights';
 import { recentTransactions, spentToday } from '@/core/summaries';
 import { useAppData } from './AppDataProvider';
 import { useNow } from './useNow';
@@ -11,7 +11,7 @@ export const RECENT_LIMIT = 3;
 export function useDashboard() {
   const { transactions, settings } = useAppData();
   const now = useNow();
-  const { currency, locale, weekStart } = settings;
+  const { currency, locale } = settings;
 
   return useMemo(
     () => ({
@@ -19,9 +19,9 @@ export function useDashboard() {
       currency,
       locale,
       todayMinor: spentToday(transactions, now, currency),
-      trend: weekTrend(transactions, now, currency, weekStart),
+      trend: recentDaysTrend(transactions, now, currency),
       recent: recentTransactions(transactions, RECENT_LIMIT),
     }),
-    [transactions, now, currency, locale, weekStart],
+    [transactions, now, currency, locale],
   );
 }

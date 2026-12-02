@@ -110,6 +110,8 @@ export interface Settings {
   username: string | null;
   /** Dark mode override; 'system' follows the phone */
   theme: ThemePreference;
+  /** Profile photo as a small JPEG data URI (kept on the phone); null when none */
+  photo: string | null;
 }
 
 export type ThemePreference = 'system' | 'light' | 'dark';
@@ -126,6 +128,7 @@ export async function loadSettings(db: Db, defaults: Settings): Promise<Settings
       : defaults.weekStart,
     username: stored.username ?? defaults.username,
     theme: stored.theme === 'light' || stored.theme === 'dark' ? stored.theme : defaults.theme,
+    photo: stored.photo?.startsWith('data:image/') ? stored.photo : defaults.photo,
   };
 }
 

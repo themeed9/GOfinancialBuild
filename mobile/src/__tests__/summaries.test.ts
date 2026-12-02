@@ -50,6 +50,7 @@ describe('settingsFromDevice', () => {
       weekStart: 0,
       username: null,
       theme: 'system',
+      photo: null,
     });
   });
 
@@ -60,6 +61,7 @@ describe('settingsFromDevice', () => {
       weekStart: 1,
       username: null,
       theme: 'system',
+      photo: null,
     });
   });
 });

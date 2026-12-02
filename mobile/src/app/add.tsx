@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useRef, useState } from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AMOUNT_ERRORS, AmountEntry } from '@/components/AmountEntry';
@@ -14,15 +14,18 @@ import { parseAmountInput } from '@/core/money';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 
+const MAX_NOTE_LENGTH = 120;
+
 /**
  * Quick Add — the product's core loop:
  * type the amount, tap a category, and it is saved.
- * The note is optional and can be added later from the dashboard.
+ * The description is optional and never blocks saving.
  */
 export default function QuickAddScreen() {
   const theme = useTheme();
   const { settings, addTransaction } = useAppData();
   const [text, setText] = useState('');
+  const [note, setNote] = useState('');
   const [error, setError] = useState<string | null>(null);
   const saving = useRef(false);
 
@@ -37,7 +40,8 @@ export default function QuickAddScreen() {
 
     saving.current = true;
     try {
-      await addTransaction({ amountMinor: parsed.minor, categoryId });
+      Keyboard.dismiss();
+      await addTransaction({ amountMinor: parsed.minor, categoryId, note: note.trim() });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       router.back();
     } catch {
@@ -56,6 +60,29 @@ export default function QuickAddScreen() {
           locale={settings.locale}
           message={error ?? 'Tap a category to save'}
           isError={error !== null}
+        />
+        <TextInput
+          value={note}
+          onChangeText={setNote}
+          placeholder="Description (optional) — e.g. Bus to work"
+          placeholderTextColor={theme.colors.outline}
+          accessibilityLabel="Description"
+          accessibilityHint="Optional. Tap a category to save."
+          maxLength={MAX_NOTE_LENGTH}
+          returnKeyType="done"
+          maxFontSizeMultiplier={2}
+          style={[
+            theme.text.bodyLarge,
+            {
+              color: theme.colors.onSurface,
+              backgroundColor: theme.colors.surfaceContainerLowest,
+              borderRadius: theme.radius.xl,
+              borderWidth: 1,
+              borderColor: theme.colors.outlineVariant,
+              paddingHorizontal: theme.spacing.md,
+              minHeight: 48,
+            },
+          ]}
         />
         <CategoryGrid onSelect={saveWithCategory} actionHint="Saves the expense in this category" />
         <View style={styles.spacer} />

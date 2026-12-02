@@ -4,7 +4,7 @@ import { periodRange } from '../core/dates';
 import { transactionsToCsv } from '../core/export';
 import { smoothPath } from '../core/geometry';
 import { demoData } from '../data/demoSeed';
-import { biggestWeekday, categoryBreakdown, heatLevel, heatmap, loggingStreak, weekTrend } from '../core/insights';
+import { biggestWeekday, categoryBreakdown, heatLevel, heatmap, loggingStreak, recentDaysTrend, weekTrend } from '../core/insights';
 import { at, tx } from './helpers';
 
 const NOW = at(2026, 11, 27, 15); // Friday
@@ -21,6 +21,20 @@ describe('weekTrend', () => {
 
   it('has no peak in an empty week', () => {
     expect(weekTrend([], NOW, 'NGN').peakIndex).toBe(-1);
+  });
+});
+
+describe('recentDaysTrend', () => {
+  it('covers the 7 days ending today, even on a Monday', () => {
+    const monday = at(2026, 11, 23, 10);
+    const t = recentDaysTrend([tx(500, at(2026, 11, 18)), tx(900, at(2026, 11, 21)), tx(300, monday)], monday, 'NGN');
+    expect(t.days).toHaveLength(7);
+    expect(t.days[0].date).toBe(at(2026, 11, 17, 0));
+    expect(t.todayIndex).toBe(6);
+    expect(t.days.map((d) => d.spentMinor)).toEqual([0, 500, 0, 0, 900, 0, 300]);
+    expect(t.peakIndex).toBe(4);
+    expect(t.totalMinor).toBe(1700);
+    expect(t.days.some((d) => d.future)).toBe(false);
   });
 });
 

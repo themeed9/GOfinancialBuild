@@ -1,18 +1,21 @@
 import Constants from 'expo-constants';
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Modal, Pressable, ScrollView, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
+import { Modal, Pressable, ScrollView, Share, StyleSheet, Switch, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
 import { Button } from '@/components/Button';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
-import { ChevronIcon, CloseIcon, PathIcon, PencilIcon, PersonIcon } from '@/components/icons';
+import { Avatar } from '@/components/Avatar';
+import { ChevronIcon, CloseIcon, PathIcon, PencilIcon } from '@/components/icons';
 import { ICONS, PRIVACY, TERMS } from '@/components/settings/content';
 import { SettingsRow } from '@/components/settings/SettingsRow';
 import { getCurrency } from '@/core/currencies';
 import { transactionsToCsv } from '@/core/export';
 import { normalizeUsername, validateUsername } from '@/core/username';
+import { confirmAction, notify } from '@/lib/dialogs';
+import { pickProfilePhoto } from '@/lib/profilePhoto';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 
@@ -80,7 +83,21 @@ function ProfileTab() {
   const { settings, updateSettings, memberSince } = useAppData();
   const [editing, setEditing] = useState(false);
   const [picking, setPicking] = useState(false);
+  const [busy, setBusy] = useState(false);
   const currency = getCurrency(settings.currency);
+
+  const pickPhoto = async () => {
+    setBusy(true);
+    try {
+      const photo = await pickProfilePhoto();
+      if (photo) await updateSettings({ photo });
+    } catch {
+      notify('Could not use that photo', 'Please try another one.');
+    } finally {
+      setBusy(false);
+    }
+  };
+
   const rows: { icon: string; label: string; value: string; onPress?(): void }[] = [
     { icon: ICONS.currency, label: 'Currency', value: `${currency.code} · ${currency.name}`, onPress: () => setPicking(true) },
     { icon: ICONS.globe, label: 'Locale', value: settings.locale },
@@ -94,8 +111,16 @@ function ProfileTab() {
   return (
     <>
       <View style={[styles.center, { gap: theme.spacing.lg }]}>
-        <View style={[styles.bigAvatar, { backgroundColor: theme.colors.primaryContainer }]}>
-          <PersonIcon color={theme.colors.onPrimaryContainer} size={48} />
+        <View style={styles.avatarWrap}>
+          <Avatar photo={settings.photo} size={120} />
+          <Pressable
+            onPress={pickPhoto}
+            disabled={busy}
+            accessibilityRole="button"
+            accessibilityLabel={settings.photo ? 'Change profile photo' : 'Add profile photo'}
+            style={[styles.camera, { backgroundColor: theme.colors.primary, borderColor: theme.colors.background }]}>
+            <PathIcon d={ICONS.camera} color={theme.colors.onPrimary} size={20} />
+          </Pressable>
         </View>
         <Pressable onPress={() => setEditing(true)} accessibilityRole="button" accessibilityLabel={`Username ${settings.username}. Edit`} style={styles.nameRow}>
           <AppText variant="headlineSmall" style={{ fontFamily: theme.font('600') }}>
@@ -103,6 +128,13 @@ function ProfileTab() {
           </AppText>
           <PencilIcon color={theme.colors.primary} size={18} />
         </Pressable>
+        {settings.photo && (
+          <Pressable onPress={() => updateSettings({ photo: null })} accessibilityRole="button" hitSlop={10}>
+            <AppText variant="labelLarge" color="error">
+              Remove photo
+            </AppText>
+          </Pressable>
+        )}
       </View>
       <View style={[styles.card, { borderColor: theme.colors.outlineVariant, backgroundColor: theme.colors.surfaceContainerLowest }]}>
         {rows.map((r, i) => {
@@ -196,23 +228,21 @@ function SettingsTab({ onLegal }: { onLegal(): void }) {
     try {
       await Share.share({ title: 'GOfinancial export', message: transactionsToCsv(transactions) });
     } catch {
-      Alert.alert('Export failed', 'Please try again.');
+      notify('Export failed', 'Please try again.');
     }
   };
 
-  const confirmDelete = () =>
-    Alert.alert('Delete all data?', 'This removes every expense, your budget and your username from this phone. Export first if you want a copy.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          await deleteAllData();
-          router.dismissAll();
-          router.replace('/setup/username');
-        },
-      },
-    ]);
+  const confirmDelete = async () => {
+    const ok = await confirmAction(
+      'Delete all data?',
+      'This removes every expense, your budget and your username from this phone. Export first if you want a copy.',
+      'Delete',
+    );
+    if (!ok) return;
+    await deleteAllData();
+    router.dismissAll();
+    router.replace('/setup/username');
+  };
 
   return (
     <>
@@ -291,7 +321,8 @@ const styles = StyleSheet.create({
   tabs: { flexDirection: 'row', borderBottomWidth: 1, marginTop: 12 },
   tab: { paddingHorizontal: 12, minHeight: 48, justifyContent: 'center', borderBottomWidth: 2 },
   center: { alignItems: 'center' },
-  bigAvatar: { width: 120, height: 120, borderRadius: 60, alignItems: 'center', justifyContent: 'center' },
+  avatarWrap: { width: 120, height: 120 },
+  camera: { position: 'absolute', right: -4, bottom: -4, width: 44, height: 44, borderRadius: 22, borderWidth: 3, alignItems: 'center', justifyContent: 'center' },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 44 },
   card: { borderWidth: 1, borderRadius: 16, overflow: 'hidden' },
   infoRow: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingHorizontal: 20, paddingVertical: 14, minHeight: 64 },

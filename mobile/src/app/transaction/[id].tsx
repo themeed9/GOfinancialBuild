@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
-import { Alert, Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AMOUNT_ERRORS, AmountEntry } from '@/components/AmountEntry';
@@ -12,6 +12,7 @@ import { getCurrency } from '@/core/currencies';
 import { applyKey, minorToInputText } from '@/core/keypad';
 import { parseAmountInput } from '@/core/money';
 import type { Transaction } from '@/core/types';
+import { confirmAction } from '@/lib/dialogs';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 
@@ -57,22 +58,15 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
     }
   };
 
-  const confirmDelete = () =>
-    Alert.alert('Delete this expense?', 'It will be removed from your totals.', [
-      { text: 'Cancel', style: 'cancel' },
-      {
-        text: 'Delete',
-        style: 'destructive',
-        onPress: async () => {
-          try {
-            await deleteTransaction(transaction.id);
-            router.back();
-          } catch {
-            setError('Could not delete. Please try again.');
-          }
-        },
-      },
-    ]);
+  const confirmDelete = async () => {
+    if (!(await confirmAction('Delete this expense?', 'It will be removed from your totals.', 'Delete'))) return;
+    try {
+      await deleteTransaction(transaction.id);
+      router.back();
+    } catch {
+      setError('Could not delete. Please try again.');
+    }
+  };
 
   return (
     <ScrollView contentContainerStyle={{ padding: theme.spacing.md, gap: theme.spacing.md }}>

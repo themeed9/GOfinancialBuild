@@ -18,7 +18,7 @@ const HEIGHT = 150;
 const TOP = 34; // room for the tooltip
 const BOTTOM = 6;
 
-/** Home hero graph (V2 "glow trend"): this week's spending with today highlighted. */
+/** Home hero graph (V2 "glow trend"): daily spending over the recent days, today highlighted. */
 export function GlowTrendChart({ trend, currency, locale }: Props) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
@@ -42,7 +42,7 @@ export function GlowTrendChart({ trend, currency, locale }: Props) {
     .join(', ');
 
   return (
-    <View accessible accessibilityRole="image" accessibilityLabel={`Spending this week. ${summary}`}>
+    <View accessible accessibilityRole="image" accessibilityLabel={`Spending over the last ${days.length} days. ${summary}`}>
       <View style={{ height: HEIGHT }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && points.length > 0 && (
           <Svg width={width} height={HEIGHT}>
@@ -61,6 +61,10 @@ export function GlowTrendChart({ trend, currency, locale }: Props) {
               <Path d={smoothPath(futurePts)} stroke={theme.colors.outlineVariant} strokeWidth={2} strokeDasharray="4 5" fill="none" />
             )}
             {points.length > 1 && <Path d={line} stroke="url(#stroke)" strokeWidth={3.5} fill="none" strokeLinecap="round" />}
+            {/* One dot per day so each day's rise or fall is visible */}
+            {points.slice(0, -1).map(([x, y], i) => (
+              <Circle key={i} cx={x} cy={y} r={3.5} fill={theme.colors.surfaceContainerLowest} stroke={theme.colors.primary} strokeWidth={2} />
+            ))}
             {today && last && (
               <>
                 <Line x1={last[0]} y1={last[1]} x2={last[0]} y2={HEIGHT} stroke={theme.colors.primary} strokeOpacity={0.35} strokeWidth={1.5} strokeDasharray="3 4" />

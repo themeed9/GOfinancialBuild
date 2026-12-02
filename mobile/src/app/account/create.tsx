@@ -1,6 +1,6 @@
 import { Redirect, router } from 'expo-router';
 import { useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/AppText';
@@ -8,6 +8,7 @@ import { AuthHeader } from '@/components/AuthHeader';
 import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { FEATURES } from '@/config/features';
+import { notify } from '@/lib/dialogs';
 import { createEmailAccount } from '@/services/accounts';
 import { useTheme } from '@/theme';
 
@@ -45,7 +46,7 @@ export default function CreateAccountScreen() {
 
           <Button
             label="Continue with Google"
-            onPress={() => Alert.alert('Coming soon', 'Google sign-in will be available in a later update.')}
+            onPress={() => notify('Coming soon', 'Google sign-in will be available in a later update.')}
           />
           <View style={styles.divider}>
             <View style={[styles.line, { backgroundColor: theme.colors.outlineVariant }]} />

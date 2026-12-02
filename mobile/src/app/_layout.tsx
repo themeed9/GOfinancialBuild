@@ -6,6 +6,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { DATABASE_NAME, migrate } from '@/data/db';
+import { registerServiceWorker } from '@/lib/registerServiceWorker';
 import { AppDataProvider, useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 import { FONT_FILES } from '@/theme/fonts';
@@ -21,7 +22,9 @@ function Navigator() {
   // Keep the splash screen up until data and fonts are ready, so the
   // dashboard never flashes an empty total.
   useEffect(() => {
-    if (ready) SplashScreen.hideAsync();
+    if (!ready) return;
+    SplashScreen.hideAsync();
+    registerServiceWorker();
   }, [ready]);
 
   if (!ready) return null;

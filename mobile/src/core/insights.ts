@@ -59,6 +59,20 @@ export function weekTrend(
   };
 }
 
+/**
+ * Rolling window ending today (default 7 days), so the home graph always
+ * shows the rise and fall across the previous days — even early in the week.
+ */
+export function recentDaysTrend(transactions: readonly Transaction[], now: number, currency: string, dayCount = 7): WeekTrend {
+  const end = addDays(startOfDay(now), 1);
+  const days = dayTotals(transactions, { start: addDays(end, -dayCount), end }, currency, now);
+  let peakIndex = -1;
+  days.forEach((d, i) => {
+    if (d.spentMinor > 0 && (peakIndex === -1 || d.spentMinor > days[peakIndex].spentMinor)) peakIndex = i;
+  });
+  return { days, totalMinor: days.reduce((s, d) => s + d.spentMinor, 0), peakIndex, todayIndex: days.length - 1 };
+}
+
 // ── Insight: month (or week) heatmap ──────────────────────────
 
 export type HeatLevel = 0 | 1 | 2 | 3 | 4;

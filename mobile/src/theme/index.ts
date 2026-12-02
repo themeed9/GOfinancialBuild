@@ -1,3 +1,4 @@
+import { createContext, useContext } from 'react';
 import type { TextStyle } from 'react-native';
 import { useColorScheme } from 'react-native';
 
@@ -71,6 +72,16 @@ function makeTheme(dark: boolean): Theme {
 const LIGHT = makeTheme(false);
 const DARK = makeTheme(true);
 
+/** The user's dark-mode choice; provided by AppDataProvider from settings. */
+export const ThemePreferenceContext = createContext<'system' | 'light' | 'dark'>('system');
+
+/**
+ * Light or dark theme. Applies the in-app choice directly, so the toggle
+ * also works where the system override is unavailable (web preview).
+ */
 export function useTheme(): Theme {
-  return useColorScheme() === 'dark' ? DARK : LIGHT;
+  const system = useColorScheme();
+  const preference = useContext(ThemePreferenceContext);
+  const dark = preference === 'system' ? system === 'dark' : preference === 'dark';
+  return dark ? DARK : LIGHT;
 }
