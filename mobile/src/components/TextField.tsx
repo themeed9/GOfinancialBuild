@@ -41,7 +41,7 @@ export function TextField({ label, error, password, ...input }: Props) {
           onFocus={() => setFocused(true)}
           onBlur={() => setFocused(false)}
           {...input}
-          style={[theme.text.bodyLarge, styles.input, { color: theme.colors.onSurface }]}
+          style={[theme.text.bodyLarge, styles.input, { color: theme.colors.onSurface, outlineWidth: 0 }]}
         />
         {password && (
           <Pressable

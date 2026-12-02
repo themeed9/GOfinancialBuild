@@ -7,11 +7,13 @@ import { useEffect } from 'react';
 
 import { DATABASE_NAME, migrate } from '@/data/db';
 import { registerServiceWorker } from '@/lib/registerServiceWorker';
+import { installWebStyles } from '@/lib/webStyles';
 import { AppDataProvider, useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 import { FONT_FILES } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
+installWebStyles();
 
 function Navigator() {
   const theme = useTheme();

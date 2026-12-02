@@ -26,6 +26,7 @@ export default function QuickAddScreen() {
   const { settings, addTransaction } = useAppData();
   const [text, setText] = useState('');
   const [note, setNote] = useState('');
+  const [noteFocused, setNoteFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const saving = useRef(false);
 
@@ -64,6 +65,8 @@ export default function QuickAddScreen() {
         <TextInput
           value={note}
           onChangeText={setNote}
+          onFocus={() => setNoteFocused(true)}
+          onBlur={() => setNoteFocused(false)}
           placeholder="Description (optional) — e.g. Bus to work"
           placeholderTextColor={theme.colors.outline}
           accessibilityLabel="Description"
@@ -78,9 +81,10 @@ export default function QuickAddScreen() {
               backgroundColor: theme.colors.surfaceContainerLowest,
               borderRadius: theme.radius.xl,
               borderWidth: 1,
-              borderColor: theme.colors.outlineVariant,
+              borderColor: noteFocused ? theme.colors.primary : theme.colors.outlineVariant,
               paddingHorizontal: theme.spacing.md,
               minHeight: 48,
+              outlineWidth: 0,
             },
           ]}
         />

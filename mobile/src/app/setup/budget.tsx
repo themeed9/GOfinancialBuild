@@ -32,6 +32,7 @@ export default function BudgetSetupScreen() {
   const [period, setPeriod] = useState<PeriodKind>(existing?.period ?? 'month');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [focused, setFocused] = useState(false);
 
   // First run continues to the dashboard; editing (from Insight or Settings) goes back.
   const done = () => (editing ? router.back() : router.replace('/'));
@@ -67,7 +68,7 @@ export default function BudgetSetupScreen() {
               BUDGET AMOUNT
             </AppText>
             <View style={{ width: 280, gap: theme.spacing.xs }}>
-              <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary }]}>
+              <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary, borderBottomWidth: focused ? 3 : 2 }]}>
                 <AppText style={{ fontFamily: theme.font('700'), fontSize: 26, color: theme.colors.primary }}>{currency.symbol}</AppText>
                 <TextInput
                   value={text}
@@ -80,7 +81,9 @@ export default function BudgetSetupScreen() {
                   keyboardType="decimal-pad"
                   accessibilityLabel={`Budget amount in ${currency.name}`}
                   maxFontSizeMultiplier={1.6}
-                  style={[styles.input, { fontFamily: theme.font('600'), color: theme.colors.onSurface }]}
+                  style={[styles.input, { fontFamily: theme.font('600'), color: theme.colors.onSurface , outlineWidth: 0 }]}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
                 />
               </View>
               {error && (

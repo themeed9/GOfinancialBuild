@@ -174,6 +174,7 @@ function EditUsername({ visible, initial, onClose, onSave }: { visible: boolean;
   const theme = useTheme();
   const [value, setValue] = useState(initial);
   const [error, setError] = useState<string | null>(null);
+  const [focused, setFocused] = useState(false);
   const save = async () => {
     const r = validateUsername(value);
     if (!r.ok) return setError(r.error);
@@ -187,7 +188,7 @@ function EditUsername({ visible, initial, onClose, onSave }: { visible: boolean;
           <AppText variant="titleLarge" accessibilityRole="header" style={{ fontFamily: theme.font('600') }}>
             Edit username
           </AppText>
-          <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary }]}>
+          <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary, borderBottomWidth: focused ? 3 : 2 }]}>
             <AppText variant="titleLarge" color="onSurfaceVariant">
               @
             </AppText>
@@ -201,7 +202,9 @@ function EditUsername({ visible, initial, onClose, onSave }: { visible: boolean;
               autoCapitalize="none"
               autoCorrect={false}
               accessibilityLabel="Username"
-              style={[theme.text.titleLarge, styles.flex, { color: theme.colors.onSurface }]}
+              style={[theme.text.titleLarge, styles.flex, { color: theme.colors.onSurface , outlineWidth: 0 }]}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
             />
           </View>
           {error && (

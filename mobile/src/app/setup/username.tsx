@@ -16,6 +16,7 @@ export default function UsernameScreen() {
   const [value, setValue] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [focused, setFocused] = useState(false);
   const empty = value === '';
 
   const submit = async () => {
@@ -53,7 +54,7 @@ export default function UsernameScreen() {
               </AppText>
             </View>
             <View style={{ width: 280, gap: theme.spacing.xs }}>
-              <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary }]}>
+              <View style={[styles.inputRow, { borderBottomColor: error ? theme.colors.error : theme.colors.primary, borderBottomWidth: focused ? 3 : 2 }]}>
                 <AppText style={{ fontFamily: theme.font('600'), fontSize: 28, color: theme.colors.onSurfaceVariant }}>@</AppText>
                 <TextInput
                   value={value}
@@ -70,7 +71,9 @@ export default function UsernameScreen() {
                   onSubmitEditing={submit}
                   accessibilityLabel="Username"
                   maxFontSizeMultiplier={1.6}
-                  style={[styles.input, { fontFamily: theme.font('600'), color: theme.colors.onSurface }]}
+                  style={[styles.input, { fontFamily: theme.font('600'), color: theme.colors.onSurface , outlineWidth: 0 }]}
+                  onFocus={() => setFocused(true)}
+                  onBlur={() => setFocused(false)}
                 />
               </View>
               {error && (

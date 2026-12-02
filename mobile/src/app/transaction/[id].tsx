@@ -45,6 +45,7 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
   const [text, setText] = useState(() => minorToInputText(transaction.amountMinor, currency));
   const [categoryId, setCategoryId] = useState(transaction.categoryId);
   const [note, setNote] = useState(transaction.note);
+  const [noteFocused, setNoteFocused] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const save = async () => {
@@ -76,6 +77,8 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
       <TextInput
         value={note}
         onChangeText={setNote}
+        onFocus={() => setNoteFocused(true)}
+        onBlur={() => setNoteFocused(false)}
         maxLength={MAX_NOTE_LENGTH}
         placeholder="Note (optional)"
         placeholderTextColor={theme.colors.outline}
@@ -88,9 +91,10 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
             backgroundColor: theme.colors.surfaceContainerLowest,
             borderRadius: theme.radius.xl,
             borderWidth: 1,
-            borderColor: theme.colors.outlineVariant,
+            borderColor: noteFocused ? theme.colors.primary : theme.colors.outlineVariant,
             paddingHorizontal: theme.spacing.md,
             minHeight: 52,
+            outlineWidth: 0,
           },
         ]}
       />
