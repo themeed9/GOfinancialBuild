@@ -61,10 +61,45 @@ npm run generate-theme
 
 ## Releasing
 
-Builds are made in the cloud with EAS (no Android Studio or Mac needed):
+### Test builds (APK for testers)
+
+Every push to `main` that touches `mobile/` builds an APK and publishes it as a GitHub release. Stable link to the newest one:
+https://github.com/themeed9/GOfinancialBuild/releases/latest/download/GOfinancial-test.apk
+
+It is signed with a shared test key: fine for testers, not accepted by Google Play.
+
+### Play Store release (signed .aab)
+
+**Once: make an upload key.** On any computer with Java (it comes with Android Studio), run:
 
 ```bash
-npx eas-cli@latest build --platform android
+keytool -genkeypair -v -storetype PKCS12 -keystore gofinancial-upload.jks -alias upload -keyalg RSA -keysize 2048 -validity 10000
 ```
 
+Choose a strong password when asked. **Keep `gofinancial-upload.jks` and the password somewhere safe (password manager plus a backup). Never commit it.** With Play App Signing (the default for new apps) Google holds the real app signing key, and a lost upload key can be reset through Play Console support.
+
+Base64-encode the key file so it fits in a GitHub secret:
+
+- macOS / Linux: `base64 -i gofinancial-upload.jks | pbcopy` (macOS) or `base64 -w0 gofinancial-upload.jks` (Linux)
+- Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("gofinancial-upload.jks")) | Set-Clipboard`
+
+In GitHub: **Settings → Secrets and variables → Actions → New repository secret**, add:
+
+| Secret | Value |
+| --- | --- |
+| `ANDROID_UPLOAD_KEYSTORE_BASE64` | the base64 text |
+| `ANDROID_UPLOAD_KEYSTORE_PASSWORD` | the keystore password |
+| `ANDROID_UPLOAD_KEY_ALIAS` | `upload` |
+| `ANDROID_UPLOAD_KEY_PASSWORD` | the key password (same as the keystore password unless you set a different one) |
+
+**Each release:**
+
+1. Bump `version` in `app.json` when you want a new version name in the store (e.g. `1.0.1`). The version code goes up automatically on every build.
+2. GitHub → **Actions → Play Store build → Run workflow**.
+3. When it finishes, download the `.aab` from the run's **Artifacts** and upload it in Play Console (start with **Testing → Internal** or **Closed testing**).
+
+New personal Play developer accounts must run a closed test with at least 12 testers for 14 days before releasing to production.
+
 Before the first Play Store release, replace the placeholder icon and splash images in `assets/images/`, and confirm the app ID `app.gofinancial` in `app.json`. It cannot be changed after the app is published.
+
+EAS cloud builds (`npx eas-cli@latest build --platform android`) remain an alternative if you set up an Expo account.
