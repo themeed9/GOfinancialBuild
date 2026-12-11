@@ -7,6 +7,7 @@ import { AmountDisplay } from '@/components/AmountDisplay';
 import { AppText } from '@/components/AppText';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { GlowTrendChart } from '@/components/GlowTrendChart';
+import { EASE_IN_STEP_MS, EaseIn, useCountUp, useEntrance, useReduceMotion } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { ChevronIcon, PlusIcon } from '@/components/icons';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -26,6 +27,11 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 /**
  * Home (V2). Three controls: avatar → Settings & Profile, "See all" →
  * History, and Add expense. Tap the graph for Insight, a pencil to edit.
+ *
+ * Entrance (every arrival: app open, back from another screen, back from
+ * the background): today's total counts up, or from the old total to the
+ * new one after a change; the sections rise in one after another and the
+ * graph draws from left to right. All of it is off with Reduce Motion.
  */
 export default function HomeScreen() {
   const theme = useTheme();
@@ -33,6 +39,10 @@ export default function HomeScreen() {
   const { settings, updateSettings } = useAppData();
   const d = useDashboard();
   const [pickCurrency, setPickCurrency] = useState(false);
+  const reduce = useReduceMotion();
+  const entrance = useEntrance();
+  const todayShown = useCountUp(d.todayMinor, entrance.key, entrance.focused, reduce);
+  const ease = { entranceKey: entrance.key, reduce };
 
   if (settings.username === null) return <Redirect href="/setup/welcome" />;
 
@@ -47,7 +57,7 @@ export default function HomeScreen() {
     <SafeAreaView edges={['top']} style={[styles.root, { backgroundImage: colors.pageGradient }]}>
       <ScrollView contentContainerStyle={{ padding: spacing.md, paddingBottom: 140, gap: spacing.lg }}>
         {/* Header */}
-        <View style={styles.header}>
+        <EaseIn order={0} {...ease} style={styles.header}>
           <Pressable
             onPress={() => router.push({ pathname: '/settings', params: { tab: 'profile' } })}
             accessibilityRole="button"
@@ -73,17 +83,18 @@ export default function HomeScreen() {
             </AppText>
             <ChevronIcon color={colors.onSurface} direction="down" size={16} />
           </Pressable>
-        </View>
+        </EaseIn>
 
         {/* Today */}
-        <View style={[styles.center, { marginTop: spacing.xl, marginBottom: spacing.xs }]}>
-          <AmountDisplay minor={d.todayMinor} currency={d.currency} locale={d.locale} size={44} />
+        <EaseIn order={1} {...ease} style={[styles.center, { marginTop: spacing.xl, marginBottom: spacing.xs }]}>
+          <AmountDisplay minor={todayShown} accessibilityMinor={d.todayMinor} currency={d.currency} locale={d.locale} size={44} />
           <AppText variant="bodySmall" color="primary" style={{ fontFamily: theme.font('500') }}>
             Total money spent today
           </AppText>
-        </View>
+        </EaseIn>
 
         {/* Hero graph → Insight */}
+        <EaseIn order={2} {...ease}>
         <Pressable
           onPress={() => router.push('/insights')}
           accessibilityRole="button"
@@ -109,15 +120,16 @@ export default function HomeScreen() {
               </View>
             )}
           </View>
-          <GlowTrendChart trend={trend} currency={d.currency} locale={d.locale} />
+          <GlowTrendChart trend={trend} currency={d.currency} locale={d.locale} drawKey={entrance.key} drawDelayMs={2 * EASE_IN_STEP_MS + 150} reduce={reduce} />
           <AppText variant="labelLarge" color="primary" style={{ textAlign: 'center', fontFamily: theme.font('600') }}>
             Tap for insights ›
           </AppText>
         </Pressable>
+        </EaseIn>
 
         {/* Recent → History */}
         <View style={{ gap: spacing.sm }}>
-          <View style={styles.cardTop}>
+          <EaseIn order={3} {...ease} style={styles.cardTop}>
             <AppText variant="labelLarge" color="outline" style={{ letterSpacing: 1, fontFamily: theme.font('600') }} accessibilityRole="header">
               RECENT
             </AppText>
@@ -126,21 +138,25 @@ export default function HomeScreen() {
                 See all ›
               </AppText>
             </Pressable>
-          </View>
+          </EaseIn>
           {d.recent.length === 0 ? (
-            <AppText variant="bodyMedium" color="onSurfaceVariant" style={{ paddingVertical: spacing.sm }}>
-              Nothing logged yet. Tap Add expense when you spend — it takes a few seconds.
-            </AppText>
+            <EaseIn order={4} {...ease}>
+              <AppText variant="bodyMedium" color="onSurfaceVariant" style={{ paddingVertical: spacing.sm }}>
+                Nothing logged yet. Tap Add expense when you spend — it takes a few seconds.
+              </AppText>
+            </EaseIn>
           ) : (
-            d.recent.map((t) => (
-              <TransactionRow key={t.id} transaction={t} locale={d.locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
+            d.recent.map((t, i) => (
+              <EaseIn key={t.id} order={4 + Math.min(i, 3)} {...ease}>
+                <TransactionRow transaction={t} locale={d.locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
+              </EaseIn>
             ))
           )}
         </View>
       </ScrollView>
 
       {/* The one primary action */}
-      <View pointerEvents="box-none" style={[styles.addWrap, { bottom: spacing.xl }]}>
+      <EaseIn order={2} {...ease} pointerEvents="box-none" style={[styles.addWrap, { bottom: spacing.xl }]}>
         <Pressable
           onPress={() => router.push('/add')}
           accessibilityRole="button"
@@ -151,7 +167,7 @@ export default function HomeScreen() {
             Add expense
           </AppText>
         </Pressable>
-      </View>
+      </EaseIn>
 
       <CurrencyPicker
         visible={pickCurrency}

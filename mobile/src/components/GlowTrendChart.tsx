@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { StyleSheet, View, type LayoutChangeEvent } from 'react-native';
+import { useLayoutEffect, useState } from 'react';
+import { Animated, Easing, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Svg, { Circle, Defs, Line, LinearGradient, Path, Stop } from 'react-native-svg';
 
 import { smoothPath } from '@/core/geometry';
@@ -7,21 +7,50 @@ import type { WeekTrend } from '@/core/insights';
 import { formatCompactMoney, formatMoney } from '@/core/money';
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
+import { NATIVE_DRIVER } from './motion';
 
 interface Props {
   trend: WeekTrend;
   currency: string;
   locale: string;
+  /** Changing this redraws the line from left to right (dashboard entrance) */
+  drawKey?: number;
+  /** Wait before drawing, to follow the card's own entrance */
+  drawDelayMs?: number;
+  /** Reduce Motion is on: show the finished graph at once */
+  reduce?: boolean;
 }
+
+const DRAW_MS = 700;
 
 const HEIGHT = 150;
 const TOP = 34; // room for the tooltip
 const BOTTOM = 6;
 
 /** Home hero graph (V2 "glow trend"): daily spending over the recent days, today highlighted. */
-export function GlowTrendChart({ trend, currency, locale }: Props) {
+export function GlowTrendChart({ trend, currency, locale, drawKey, drawDelayMs = 0, reduce = false }: Props) {
   const theme = useTheme();
   const [width, setWidth] = useState(0);
+  const animate = drawKey !== undefined && !reduce;
+  // A cover in the card's colour slides off to the right, revealing the line
+  // as if it were being drawn. Transform-only, so it runs on the native driver.
+  const [reveal] = useState(() => new Animated.Value(animate ? 0 : 1));
+  useLayoutEffect(() => {
+    if (!animate || width === 0) {
+      reveal.setValue(1);
+      return;
+    }
+    reveal.setValue(0);
+    const anim = Animated.timing(reveal, {
+      toValue: 1,
+      delay: drawDelayMs,
+      duration: DRAW_MS,
+      easing: Easing.inOut(Easing.cubic),
+      useNativeDriver: NATIVE_DRIVER,
+    });
+    anim.start();
+    return () => anim.stop();
+  }, [animate, drawKey, drawDelayMs, width, reveal]);
   const { days, todayIndex } = trend;
   const max = Math.max(1, ...days.map((d) => d.spentMinor));
   const xs = (i: number) => 14 + i * ((width - 28) / 6);
@@ -43,7 +72,7 @@ export function GlowTrendChart({ trend, currency, locale }: Props) {
 
   return (
     <View accessible accessibilityRole="image" accessibilityLabel={`Spending over the last ${days.length} days. ${summary}`}>
-      <View style={{ height: HEIGHT }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
+      <View style={{ height: HEIGHT, overflow: 'hidden' }} onLayout={(e: LayoutChangeEvent) => setWidth(e.nativeEvent.layout.width)}>
         {width > 0 && points.length > 0 && (
           <Svg width={width} height={HEIGHT}>
             <Defs>
@@ -85,6 +114,18 @@ export function GlowTrendChart({ trend, currency, locale }: Props) {
             </AppText>
           </View>
         )}
+        {animate && width > 0 && (
+          <Animated.View
+            pointerEvents="none"
+            style={[
+              styles.cover,
+              {
+                backgroundColor: theme.colors.surfaceContainerLowest,
+                transform: [{ translateX: reveal.interpolate({ inputRange: [0, 1], outputRange: [0, width] }) }],
+              },
+            ]}
+          />
+        )}
       </View>
       <View style={styles.days}>
         {dayNames.map((name, i) => (
@@ -102,6 +143,7 @@ export function GlowTrendChart({ trend, currency, locale }: Props) {
 }
 
 const styles = StyleSheet.create({
+  cover: { position: 'absolute', top: 0, bottom: 0, left: 0, right: 0 },
   tooltip: { position: 'absolute', width: 110, paddingVertical: 5, borderRadius: 10, alignItems: 'center' },
   days: { flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 8 },
   day: { width: 14, textAlign: 'center' },

@@ -21,8 +21,12 @@ const config = {
   appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID || '1:1090419656417:web:a5d0d8d789c31f388b59a0',
 };
 
+// Demo-data builds are for previews and automated checks: they must never
+// add fake testers to the real counts.
+const DEMO_BUILD = process.env.EXPO_PUBLIC_DEMO_DATA === '1';
+
 export function isFirebaseConfigured(): boolean {
-  return Boolean(config.apiKey && config.projectId && config.appId);
+  return !DEMO_BUILD && Boolean(config.apiKey && config.projectId && config.appId);
 }
 
 interface FirebaseServices {
