@@ -1,9 +1,9 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { CloseIcon } from './icons';
+import { goBack } from '@/lib/navigation';
 
 export function ModalHeader({ title, onClose }: { title: string; onClose?: () => void }) {
   const theme = useTheme();
@@ -11,7 +11,7 @@ export function ModalHeader({ title, onClose }: { title: string; onClose?: () =>
   return (
     <View style={[styles.row, { paddingHorizontal: theme.spacing.xs }]}>
       <Pressable
-        onPress={onClose ?? (() => router.back())}
+        onPress={onClose ?? goBack}
         accessibilityRole="button"
         accessibilityLabel="Close"
         style={styles.close}>

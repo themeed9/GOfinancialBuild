@@ -13,6 +13,7 @@ import type { PeriodKind } from '@/core/dates';
 import { parseAmountInput } from '@/core/money';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
+import { goBack } from '@/lib/navigation';
 
 const PERIODS: { kind: PeriodKind; label: string }[] = [
   { kind: 'day', label: 'Daily' },
@@ -35,7 +36,7 @@ export default function BudgetSetupScreen() {
   const [focused, setFocused] = useState(false);
 
   // First run continues to the dashboard; editing (from Insight or Settings) goes back.
-  const done = () => (editing ? router.back() : router.replace('/'));
+  const done = () => (editing ? goBack() : router.replace('/'));
 
   const save = async () => {
     const parsed = parseAmountInput(text.replace(',', '.'), currency.code);

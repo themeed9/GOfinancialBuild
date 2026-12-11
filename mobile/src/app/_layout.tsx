@@ -12,6 +12,10 @@ import { AppDataProvider, useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
 import { FONT_FILES, WAIT_FOR_FONTS } from '@/theme/fonts';
 
+// The dashboard always sits under any other screen, so a screen opened
+// directly (Safari reopening a tab, a refresh, a link) can still go back.
+export const unstable_settings = { initialRouteName: 'index' };
+
 SplashScreen.preventAutoHideAsync();
 installWebStyles();
 

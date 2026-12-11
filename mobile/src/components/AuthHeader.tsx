@@ -1,16 +1,16 @@
-import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { BackIcon, LogoMark } from './icons';
+import { goBack } from '@/lib/navigation';
 
 /** Back button + logo + product name, shared by the account screens. */
 export function AuthHeader({ tagline }: { tagline: string }) {
   const theme = useTheme();
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <Pressable onPress={() => router.back()} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
+      <Pressable onPress={goBack} accessibilityRole="button" accessibilityLabel="Back" style={styles.back}>
         <BackIcon color={theme.colors.onSurface} />
       </Pressable>
       <View style={[styles.center, { gap: theme.spacing.xxs }]}>

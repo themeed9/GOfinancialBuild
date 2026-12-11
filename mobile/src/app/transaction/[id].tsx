@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -17,6 +17,7 @@ import { confirmAction } from '@/lib/dialogs';
 import { addDays, startOfDay } from '@/core/dates';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
+import { goBack } from '@/lib/navigation';
 
 const MAX_NOTE_LENGTH = 120;
 
@@ -60,7 +61,7 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
       const timeOfDay = transaction.occurredAt - startOfDay(transaction.occurredAt);
       const occurredAt = day === startOfDay(transaction.occurredAt) ? transaction.occurredAt : Math.min(day + timeOfDay, addDays(day, 1) - 1, now);
       await updateTransaction({ ...transaction, amountMinor: parsed.minor, categoryId, note: note.trim(), occurredAt });
-      router.back();
+      goBack();
     } catch {
       setError('Could not save. Please try again.');
     }
@@ -70,7 +71,7 @@ function EditForm({ transaction, locale }: { transaction: Transaction; locale: s
     if (!(await confirmAction('Delete this expense?', 'It will be removed from your totals.', 'Delete'))) return;
     try {
       await deleteTransaction(transaction.id);
-      router.back();
+      goBack();
     } catch {
       setError('Could not delete. Please try again.');
     }

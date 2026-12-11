@@ -1,5 +1,5 @@
 import * as Haptics from 'expo-haptics';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useRef, useState } from 'react';
 import { Keyboard, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -15,6 +15,7 @@ import { applyKey } from '@/core/keypad';
 import { parseAmountInput } from '@/core/money';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
+import { goBack } from '@/lib/navigation';
 
 const MAX_NOTE_LENGTH = 120;
 
@@ -50,7 +51,7 @@ export default function QuickAddScreen() {
       Keyboard.dismiss();
       await addTransaction({ amountMinor: parsed.minor, categoryId, note: note.trim(), occurredAt: occurredAtForDay(day, Date.now()) });
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      router.back();
+      goBack();
     } catch {
       saving.current = false;
       setError('Could not save. Please try again.');

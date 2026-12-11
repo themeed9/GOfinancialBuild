@@ -18,6 +18,7 @@ import { confirmAction, notify } from '@/lib/dialogs';
 import { pickProfilePhoto } from '@/lib/profilePhoto';
 import { useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
+import { goBack } from '@/lib/navigation';
 
 type Tab = 'profile' | 'settings' | 'terms' | 'privacy';
 const TABS: { key: Tab; label: string }[] = [
@@ -36,14 +37,14 @@ export default function SettingsSheet() {
 
   return (
     <View style={styles.root}>
-      <Pressable style={styles.scrim} onPress={() => router.back()} accessibilityLabel="Close settings" />
+      <Pressable style={styles.scrim} onPress={goBack} accessibilityLabel="Close settings" />
       <View style={[styles.sheet, { backgroundColor: theme.colors.background, marginTop: insets.top + 12, paddingBottom: insets.bottom }]}>
         <View style={[styles.titleRow, { paddingHorizontal: theme.spacing.xl, paddingTop: theme.spacing.xl }]}>
           <AppText variant="headlineSmall" accessibilityRole="header" style={{ fontFamily: theme.font('600') }}>
             Settings
           </AppText>
           <Pressable
-            onPress={() => router.back()}
+            onPress={goBack}
             accessibilityRole="button"
             accessibilityLabel="Close"
             style={[styles.close, { backgroundColor: theme.colors.surfaceContainer }]}>
