@@ -9,8 +9,10 @@ import { Button } from '@/components/Button';
 import { CloseIcon } from '@/components/icons';
 import { TextField } from '@/components/TextField';
 import { FEATURES } from '@/config/features';
-import { sendPasswordReset, signInWithEmail } from '@/services/accounts';
 import { useTheme } from '@/theme';
+
+// Loaded on demand so Firebase stays out of the first download.
+const accounts = () => import('@/services/cloud');
 
 /** V2 "Welcome back" + "Reset password" sheet. Hidden until FEATURES.emailAccounts is on. */
 export default function SignInScreen() {
@@ -26,7 +28,7 @@ export default function SignInScreen() {
   const submit = async () => {
     if (!email.includes('@') || password === '') return setError('Enter your email and password.');
     setBusy(true);
-    const result = await signInWithEmail(email, password);
+    const result = await (await accounts()).signInWithEmail(email, password);
     setBusy(false);
     if (!result.ok) return setError(result.error);
     router.replace('/');
@@ -102,7 +104,7 @@ function ResetPasswordSheet({ visible, initialEmail, onClose }: { visible: boole
   const send = async () => {
     if (!email.includes('@')) return setMessage({ text: 'Enter a valid email address.', error: true });
     setBusy(true);
-    const result = await sendPasswordReset(email);
+    const result = await (await accounts()).sendPasswordReset(email);
     setBusy(false);
     setMessage(result.ok ? { text: 'Check your inbox for a link to reset your password.', error: false } : { text: result.error, error: true });
   };

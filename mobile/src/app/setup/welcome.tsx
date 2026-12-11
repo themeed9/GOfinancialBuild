@@ -31,17 +31,17 @@ const SLIDES: Slide[] = [
   {
     title: 'Log expenses in seconds',
     body: 'Open, add, done. Track every spend before you even think about it.',
-    image: require('../../../assets/images/onboarding-1.jpg'),
+    image: require('../../../assets/images/onboarding-1.webp'),
   },
   {
     title: 'See where your money goes',
     body: 'Daily totals, clear history, and simple insights. Know your habits without the headache.',
-    image: require('../../../assets/images/onboarding-2.jpg'),
+    image: require('../../../assets/images/onboarding-2.webp'),
   },
   {
     title: 'Your money, your rules',
     body: 'Any currency. Works offline, stays private. This is your money, your way.',
-    image: require('../../../assets/images/onboarding-3.jpg'),
+    image: require('../../../assets/images/onboarding-3.webp'),
   },
 ];
 

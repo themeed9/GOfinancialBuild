@@ -10,7 +10,7 @@ import { registerServiceWorker } from '@/lib/registerServiceWorker';
 import { installWebStyles } from '@/lib/webStyles';
 import { AppDataProvider, useAppData } from '@/state/AppDataProvider';
 import { useTheme } from '@/theme';
-import { FONT_FILES } from '@/theme/fonts';
+import { FONT_FILES, WAIT_FOR_FONTS } from '@/theme/fonts';
 
 SplashScreen.preventAutoHideAsync();
 installWebStyles();
@@ -19,7 +19,7 @@ function Navigator() {
   const theme = useTheme();
   const { status } = useAppData();
   const [fontsLoaded, fontError] = useFonts(FONT_FILES);
-  const ready = status !== 'loading' && (fontsLoaded || fontError !== null);
+  const ready = status !== 'loading' && (!WAIT_FOR_FONTS || fontsLoaded || fontError !== null);
 
   // Keep the splash screen up until data and fonts are ready, so the
   // dashboard never flashes an empty total.

@@ -9,8 +9,10 @@ import { Button } from '@/components/Button';
 import { TextField } from '@/components/TextField';
 import { FEATURES } from '@/config/features';
 import { notify } from '@/lib/dialogs';
-import { createEmailAccount } from '@/services/accounts';
 import { useTheme } from '@/theme';
+
+// Loaded on demand so Firebase stays out of the first download.
+const accounts = () => import('@/services/cloud');
 
 const PASSWORD_HINT = 'At least 6 characters';
 
@@ -32,7 +34,7 @@ export default function CreateAccountScreen() {
     if (!email.includes('@')) return setError('Enter a valid email address.');
     if (password.length < 6) return setError('Use at least 6 characters for your password.');
     setBusy(true);
-    const result = await createEmailAccount(name, email, password);
+    const result = await (await accounts()).createEmailAccount(name, email, password);
     setBusy(false);
     if (!result.ok) return setError(result.error);
     router.replace('/');

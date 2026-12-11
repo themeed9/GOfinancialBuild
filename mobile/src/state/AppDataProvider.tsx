@@ -11,9 +11,12 @@ import type { Db } from '@/data/db';
 import { settingsFromDevice } from '@/data/defaults';
 import { DEMO_DATA_ENABLED, demoData } from '@/data/demoSeed';
 import * as repo from '@/data/repository';
-import { forgetRegistration, registerAnonymously, reportDailyOpen } from '@/services/registration';
 import { ThemePreferenceContext } from '@/theme';
 import { appDataReducer, type AppData } from './appDataReducer';
+
+// Firebase is only needed after the app is on screen (username step, daily
+// open signal), so its code loads separately instead of delaying first paint.
+const registration = () => import('@/services/cloud');
 
 export interface NewTransaction {
   amountMinor: number;
@@ -192,7 +195,7 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
   // Daily active usage: once per local day, on launch and when the app returns to the foreground.
   const reportOpen = useCallback(async () => {
     const last = await repo.getMeta(db, LAST_DAILY_OPEN);
-    const reported = await reportDailyOpen(last, Date.now());
+    const reported = await (await registration()).reportDailyOpen(last, Date.now());
     if (reported) await repo.setMeta(db, LAST_DAILY_OPEN, reported);
   }, [db]);
 
@@ -216,7 +219,8 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
       }
       const { locale, currency } = stateRef.current.settings;
       // Fire and forget: never block the user on the network.
-      registerAnonymously({ locale, currency })
+      registration()
+        .then((r) => r.registerAnonymously({ locale, currency }))
         .then((uid) => (uid ? reportOpen() : undefined))
         .catch(() => undefined);
     },
@@ -227,7 +231,9 @@ export function AppDataProvider({ children }: { children: ReactNode }) {
     await repo.deleteAllData(db);
     dispatch({ type: 'cleared', settings: defaults });
     setMemberSince(null);
-    forgetRegistration().catch(() => undefined);
+    registration()
+      .then((r) => r.forgetRegistration())
+      .catch(() => undefined);
   }, [db, defaults]);
 
   const value = useMemo(

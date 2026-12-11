@@ -6,6 +6,9 @@ import { Inter_700Bold } from '@expo-google-fonts/inter/700Bold';
 /** Only the weights the design tokens use are bundled. */
 export const FONT_FILES = { Inter_400Regular, Inter_500Medium, Inter_600SemiBold, Inter_700Bold };
 
+/** Phones load fonts from the app package in milliseconds, so the splash waits for them. */
+export const WAIT_FOR_FONTS = true;
+
 type Weight = '400' | '500' | '600' | '700';
 
 const FAMILY: Record<Weight, keyof typeof FONT_FILES> = {
