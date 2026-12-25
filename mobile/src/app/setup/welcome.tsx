@@ -3,10 +3,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect, useRef, useState } from 'react';
 import {
   AccessibilityInfo,
+  Animated,
   Image,
   Platform,
   Pressable,
-  ScrollView,
   StyleSheet,
   useWindowDimensions,
   View,
@@ -70,6 +70,8 @@ export default function WelcomeScreen() {
   const [index, setIndex] = useState(0);
   const [userInControl, setUserInControl] = useState(false);
   const [autoAllowed, setAutoAllowed] = useState(false);
+  // Scroll position in pixels; the dots follow it as the finger moves.
+  const [scrollX] = useState(() => new Animated.Value(0));
   const last = SLIDES.length - 1;
 
   useEffect(() => {
@@ -107,7 +109,7 @@ export default function WelcomeScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.colors.inverseSurface }]}>
       <StatusBar style="light" />
-      <ScrollView
+      <Animated.ScrollView
         ref={scroller}
         horizontal
         pagingEnabled
@@ -118,8 +120,8 @@ export default function WelcomeScreen() {
         onScrollBeginDrag={() => setUserInControl(true)}
         onTouchStart={() => setUserInControl(true)}
         onMomentumScrollEnd={onScrolled}
-        onScroll={onScrolled}
-        scrollEventThrottle={32}>
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { x: scrollX } } }], { useNativeDriver: false, listener: onScrolled })}
+        scrollEventThrottle={16}>
         {SLIDES.map((slide, i) => (
           <View
             key={slide.title}
@@ -138,7 +140,7 @@ export default function WelcomeScreen() {
             </View>
           </View>
         ))}
-      </ScrollView>
+      </Animated.ScrollView>
 
       <View pointerEvents="box-none" style={[styles.footer, { paddingBottom: insets.bottom + theme.spacing.xl, gap: theme.spacing.md }]}>
         <View style={styles.dots}>
@@ -154,7 +156,20 @@ export default function WelcomeScreen() {
               accessibilityState={{ selected: i === index }}
               hitSlop={8}
               style={styles.dotTarget}>
-              <View style={[styles.dot, i === index ? { width: 24, backgroundColor: theme.colors.primary } : { backgroundColor: DOT_IDLE }]} />
+              <Animated.View
+                style={[
+                  styles.dot,
+                  {
+                    // Grows and colours in as its slide comes into view, part way during a swipe.
+                    width: scrollX.interpolate({ inputRange: [(i - 1) * width, i * width, (i + 1) * width], outputRange: [8, 24, 8], extrapolate: 'clamp' }),
+                    backgroundColor: scrollX.interpolate({
+                      inputRange: [(i - 1) * width, i * width, (i + 1) * width],
+                      outputRange: [DOT_IDLE, theme.colors.primary, DOT_IDLE],
+                      extrapolate: 'clamp',
+                    }),
+                  },
+                ]}
+              />
             </Pressable>
           ))}
         </View>

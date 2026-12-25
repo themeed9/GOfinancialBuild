@@ -8,6 +8,7 @@ import { Button } from '@/components/Button';
 import { CategoryIcon } from '@/components/CategoryIcon';
 import { Donut } from '@/components/Donut';
 import { Heatmap } from '@/components/Heatmap';
+import { useEntrance, useReduceMotion } from '@/components/motion';
 import { ChevronIcon, FlameIcon } from '@/components/icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -25,6 +26,8 @@ const PERIOD_NAMES: Record<PeriodKind, string> = { day: 'Daily', week: 'Weekly',
 /** Insight (V2, "month heatmap + habit streak"), opened from the home graph. */
 export default function InsightScreen() {
   const theme = useTheme();
+  const entrance = useEntrance();
+  const reduce = useReduceMotion();
   const { colors, spacing } = theme;
   const { transactions, plans, settings } = useAppData();
   const now = useNow();
@@ -183,6 +186,8 @@ export default function InsightScreen() {
                   segments={data.categories.map((c) => ({ value: c.spentMinor, color: c.category.color }))}
                   centerValue={String(data.categories.length)}
                   centerLabel={data.categories.length === 1 ? 'category' : 'categories'}
+                  drawKey={`${entrance.key}-${view}-${offset}`}
+                  reduce={reduce}
                 />
                 <View style={styles.flex}>
                   <AppText variant="bodySmall" color="onSurfaceVariant">

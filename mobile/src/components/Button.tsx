@@ -1,7 +1,8 @@
-import { ActivityIndicator, Pressable, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
+import { ActivityIndicator, StyleSheet, type StyleProp, type ViewStyle } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
+import { PressScale } from './motion';
 
 interface Props {
   label: string;
@@ -18,7 +19,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
   const theme = useTheme();
   const primary = variant === 'primary';
   return (
-    <Pressable
+    <PressScale
       onPress={onPress}
       disabled={disabled || loading}
       accessibilityRole="button"
@@ -31,7 +32,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
           borderRadius: theme.radius.full,
           backgroundColor: primary ? theme.colors.primary : theme.colors.surfaceContainer,
           boxShadow: primary ? theme.elevation.md : undefined,
-          opacity: disabled ? 0.5 : pressed ? 0.85 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.9 : 1,
         },
         style,
       ]}>
@@ -42,7 +43,7 @@ export function Button({ label, onPress, variant = 'primary', disabled, loading,
           {label}
         </AppText>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 

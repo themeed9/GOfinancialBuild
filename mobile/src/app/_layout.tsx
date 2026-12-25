@@ -42,7 +42,8 @@ function Navigator() {
         <Stack.Screen name="index" />
         <Stack.Screen name="history" />
         <Stack.Screen name="insights" />
-        <Stack.Screen name="settings" options={{ presentation: 'transparentModal', animation: 'slide_from_bottom', contentStyle: { backgroundColor: 'transparent' } }} />
+        {/* The sheet slides itself (see settings.tsx); the screen only fades, so the page behind dims with the sheet. */}
+        <Stack.Screen name="settings" options={{ presentation: 'transparentModal', animation: 'fade', contentStyle: { backgroundColor: 'transparent' } }} />
         <Stack.Screen name="add" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="transaction/[id]" options={{ presentation: 'modal', animation: 'slide_from_bottom' }} />
         <Stack.Screen name="setup/welcome" options={{ gestureEnabled: false, animation: 'fade' }} />

@@ -1,10 +1,11 @@
 import * as Haptics from 'expo-haptics';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { KeypadKey } from '@/core/keypad';
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { BackspaceIcon } from './icons';
+import { PressScale } from './motion';
 
 const ROWS: KeypadKey[][] = [
   ['1', '2', '3'],
@@ -31,8 +32,9 @@ export function Keypad({ onKey, allowDecimal }: Props) {
             const hidden = key === '.' && !allowDecimal;
             const label = key === 'backspace' ? 'Delete' : key === '.' ? 'Decimal point' : key;
             return (
-              <Pressable
+              <PressScale
                 key={key}
+                scaleTo={0.92}
                 disabled={hidden}
                 accessibilityElementsHidden={hidden}
                 importantForAccessibility={hidden ? 'no-hide-descendants' : 'auto'}
@@ -57,7 +59,7 @@ export function Keypad({ onKey, allowDecimal }: Props) {
                     {key}
                   </AppText>
                 )}
-              </Pressable>
+              </PressScale>
             );
           })}
         </View>

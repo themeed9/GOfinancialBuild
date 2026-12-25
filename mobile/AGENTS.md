@@ -70,6 +70,15 @@ Play Store's required closed test (a group of testers for about two weeks) doubl
 - Settings is one sheet with Profile / Settings / Terms / Privacy tabs. "Log out" from the design is **Delete all data** (there are no visible accounts yet).
 - Preview builds can be filled with demo data: `EXPO_PUBLIC_DEMO_DATA=1 npx expo export --platform web` (never set it for store builds).
 
+## Motion (Dec 2026)
+
+Rules adapted from the cscoderr `illustrated-motion-apps` skill; shared pieces live in `src/components/motion.tsx`, spring values in `src/core/motion.ts` (`SPRINGS`).
+
+- Anything a person causes moves on a spring (`spring(value, to, name)`), so it can be interrupted without a jump. Closing is quicker than opening and never bounces; fades and text never bounce.
+- Follow the finger exactly while dragging; carry its speed into the release; decide by where it would coast to (`shouldCloseSheet`).
+- Cause before effect: a change made on a sheet shows up once the sheet has gone (`ListItem`, `ARRIVE_DELAY_MS`), then the total counts.
+- Everything respects Reduce Motion (`useReduceMotion`). Uses React Native `Animated` (native driver on phones) rather than Reanimated, to keep the web bundle small.
+
 ## Layout
 
 - `src/core/` — pure TypeScript domain logic (no React, no React Native). Must stay importable from Node so it can be unit-tested with Vitest.

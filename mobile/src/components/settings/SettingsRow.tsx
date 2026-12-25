@@ -1,9 +1,10 @@
 import type { ReactNode } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useTheme } from '@/theme';
 import { AppText } from '../AppText';
 import { PathIcon } from '../icons';
+import { PressScale } from '../motion';
 
 interface Props {
   icon: string;
@@ -42,9 +43,9 @@ export function SettingsRow({ icon, title, subtitle, action, onPress, right }: P
   );
   const style = [styles.row, { backgroundColor: theme.colors.surfaceContainerLow, borderRadius: 16, gap: theme.spacing.md }];
   return onPress ? (
-    <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={action ? `${title}: ${action}` : title} style={({ pressed }) => [...style, { opacity: pressed ? 0.7 : 1 }]}>
+    <PressScale onPress={onPress} accessibilityRole="button" accessibilityLabel={action ? `${title}: ${action}` : title} style={({ pressed }) => [...style, { opacity: pressed ? 0.8 : 1 }]}>
       {body}
-    </Pressable>
+    </PressScale>
   ) : (
     <View style={style} accessible={!right} accessibilityLabel={subtitle ? `${title}, ${subtitle}` : title}>
       {body}

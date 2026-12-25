@@ -7,7 +7,7 @@ import { AmountDisplay } from '@/components/AmountDisplay';
 import { AppText } from '@/components/AppText';
 import { CurrencyPicker } from '@/components/CurrencyPicker';
 import { GlowTrendChart } from '@/components/GlowTrendChart';
-import { EASE_IN_STEP_MS, EaseIn, useCountUp, useEntrance, useReduceMotion } from '@/components/motion';
+import { EASE_IN_STEP_MS, EaseIn, ListItem, PressScale, useCountUp, useEntrance, useLeavingList, useReduceMotion } from '@/components/motion';
 import { Avatar } from '@/components/Avatar';
 import { ChevronIcon, PlusIcon } from '@/components/icons';
 import { TransactionRow } from '@/components/TransactionRow';
@@ -31,7 +31,10 @@ const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
  * Entrance (every arrival: app open, back from another screen, back from
  * the background): today's total counts up, or from the old total to the
  * new one after a change; the sections rise in one after another and the
- * graph draws from left to right. All of it is off with Reduce Motion.
+ * graph draws from left to right. An expense added or deleted on a sheet
+ * shows up once the sheet has gone: its row opens a gap (or folds away),
+ * then the total counts to the new amount. All of it is off with Reduce
+ * Motion.
  */
 export default function HomeScreen() {
   const theme = useTheme();
@@ -43,6 +46,7 @@ export default function HomeScreen() {
   const entrance = useEntrance();
   const todayShown = useCountUp(d.todayMinor, entrance.key, entrance.focused, reduce);
   const ease = { entranceKey: entrance.key, reduce };
+  const recent = useLeavingList(d.recent);
 
   if (settings.username === null) return <Redirect href="/setup/welcome" />;
 
@@ -73,7 +77,7 @@ export default function HomeScreen() {
               </AppText>
             </View>
           </Pressable>
-          <Pressable
+          <PressScale
             onPress={() => setPickCurrency(true)}
             accessibilityRole="button"
             accessibilityLabel={`Currency: ${currency.name}. Change`}
@@ -82,7 +86,7 @@ export default function HomeScreen() {
               {currency.symbol}
             </AppText>
             <ChevronIcon color={colors.onSurface} direction="down" size={16} />
-          </Pressable>
+          </PressScale>
         </EaseIn>
 
         {/* Today */}
@@ -95,7 +99,8 @@ export default function HomeScreen() {
 
         {/* Hero graph → Insight */}
         <EaseIn order={2} {...ease}>
-        <Pressable
+        <PressScale
+          scaleTo={0.98}
           onPress={() => router.push('/insights')}
           accessibilityRole="button"
           accessibilityHint="Opens Insight"
@@ -124,7 +129,7 @@ export default function HomeScreen() {
           <AppText variant="labelLarge" color="primary" style={{ textAlign: 'center', fontFamily: theme.font('600') }}>
             Tap for insights ›
           </AppText>
-        </Pressable>
+        </PressScale>
         </EaseIn>
 
         {/* Recent → History */}
@@ -139,17 +144,26 @@ export default function HomeScreen() {
               </AppText>
             </Pressable>
           </EaseIn>
-          {d.recent.length === 0 ? (
+          {recent.shown.length === 0 ? (
             <EaseIn order={4} {...ease}>
               <AppText variant="bodyMedium" color="onSurfaceVariant" style={{ paddingVertical: spacing.sm }}>
                 Nothing logged yet. Tap Add expense when you spend — it takes a few seconds.
               </AppText>
             </EaseIn>
           ) : (
-            d.recent.map((t, i) => (
-              <EaseIn key={t.id} order={4 + Math.min(i, 3)} {...ease}>
-                <TransactionRow transaction={t} locale={d.locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
-              </EaseIn>
+            recent.shown.map(({ item: t, leaving }, i) => (
+              <ListItem
+                key={t.id}
+                appear={recent.isNew(t.id)}
+                leaving={leaving}
+                focused={entrance.focused}
+                reduce={reduce}
+                gap={spacing.sm}
+                onLeft={() => recent.onLeft(t.id)}>
+                <EaseIn order={4 + Math.min(i, 3)} {...ease}>
+                  <TransactionRow transaction={t} locale={d.locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
+                </EaseIn>
+              </ListItem>
             ))
           )}
         </View>
@@ -157,7 +171,8 @@ export default function HomeScreen() {
 
       {/* The one primary action */}
       <EaseIn order={2} {...ease} pointerEvents="box-none" style={[styles.addWrap, { bottom: spacing.xl }]}>
-        <Pressable
+        <PressScale
+          scaleTo={0.95}
           onPress={() => router.push('/add')}
           accessibilityRole="button"
           accessibilityLabel="Add expense"
@@ -166,7 +181,7 @@ export default function HomeScreen() {
           <AppText variant="titleMedium" color="onPrimary" style={{ fontFamily: theme.font('600') }}>
             Add expense
           </AppText>
-        </Pressable>
+        </PressScale>
       </EaseIn>
 
       <CurrencyPicker

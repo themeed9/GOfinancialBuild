@@ -1,9 +1,10 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { DEFAULT_CATEGORIES } from '@/core/categories';
 import { useTheme } from '@/theme';
 import { AppText } from './AppText';
 import { CategoryIcon } from './CategoryIcon';
+import { PressScale } from './motion';
 
 interface Props {
   onSelect(categoryId: string): void;
@@ -22,8 +23,9 @@ export function CategoryGrid({ onSelect, selectedId, disabled, actionHint }: Pro
       {DEFAULT_CATEGORIES.map((c) => {
         const selected = c.id === selectedId;
         return (
-          <Pressable
+          <PressScale
             key={c.id}
+            scaleTo={0.95}
             disabled={disabled}
             onPress={() => onSelect(c.id)}
             accessibilityRole="button"
@@ -47,7 +49,7 @@ export function CategoryGrid({ onSelect, selectedId, disabled, actionHint }: Pro
             <AppText variant="labelLarge" color="onSurfaceVariant" style={styles.label}>
               {c.name}
             </AppText>
-          </Pressable>
+          </PressScale>
         );
       })}
     </View>

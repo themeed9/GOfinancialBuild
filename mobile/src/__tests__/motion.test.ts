@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { countStart, countValueAt, easeOutCubic } from '../core/motion';
+import { countStart, countValueAt, easeOutCubic, mergeLeaving, rubberBand, shouldCloseSheet, springPhysics, SPRINGS } from '../core/motion';
 
 describe('easeOutCubic', () => {
   it('starts at 0, ends at 1 and is past halfway at the midpoint', () => {
@@ -47,5 +47,78 @@ describe('countValueAt', () => {
       expect(down).toBeGreaterThanOrEqual(100);
       expect(down).toBeLessThanOrEqual(900);
     }
+  });
+});
+
+describe('springPhysics', () => {
+  it('matches the reference values for response .4, damping .85', () => {
+    const p = springPhysics(0.4, 0.85);
+    expect(p.stiffness).toBeCloseTo(246.7, 1);
+    expect(p.damping).toBeCloseTo(26.7, 1);
+    expect(p.mass).toBe(1);
+  });
+  it('gives critical damping for a ratio of 1', () => {
+    const p = springPhysics(0.3, 1);
+    expect(p.damping).toBeCloseTo(2 * Math.sqrt(p.stiffness * p.mass), 6);
+  });
+  it('keeps closing quicker than opening and without bounce', () => {
+    expect(SPRINGS.sheetClose[0]).toBeLessThan(SPRINGS.sheetOpen[0]);
+    expect(SPRINGS.sheetClose[1]).toBe(1);
+  });
+});
+
+describe('shouldCloseSheet', () => {
+  it('closes after a long slow drag', () => {
+    expect(shouldCloseSheet(300, 0, 800)).toBe(true);
+  });
+  it('closes after a short quick flick', () => {
+    expect(shouldCloseSheet(40, 1500, 800)).toBe(true);
+  });
+  it('stays open for a small drag that stopped', () => {
+    expect(shouldCloseSheet(80, 0, 800)).toBe(false);
+  });
+  it('stays open when flicked back up', () => {
+    expect(shouldCloseSheet(260, -2000, 800)).toBe(false);
+  });
+});
+
+describe('rubberBand', () => {
+  it('gives way less than the finger moves and never passes the limit', () => {
+    expect(rubberBand(0)).toBe(0);
+    expect(Math.abs(rubberBand(-50))).toBeLessThan(50);
+    expect(rubberBand(-50)).toBeLessThan(0);
+    expect(Math.abs(rubberBand(-10000))).toBeLessThan(120);
+  });
+});
+
+describe('mergeLeaving', () => {
+  const a = { id: 'a' };
+  const b = { id: 'b' };
+  const c = { id: 'c' };
+  const d = { id: 'd' };
+  const shown = (...xs: { id: string }[]) => xs.map((item) => ({ item, leaving: false }));
+
+  it('keeps a removed item at its old place, marked leaving', () => {
+    expect(mergeLeaving(shown(a, b, c), [a, c])).toEqual([
+      { item: a, leaving: false },
+      { item: b, leaving: true },
+      { item: c, leaving: false },
+    ]);
+  });
+  it('keeps a removed first item first', () => {
+    expect(mergeLeaving(shown(a, b), [b]).map((e) => [e.item.id, e.leaving])).toEqual([
+      ['a', true],
+      ['b', false],
+    ]);
+  });
+  it('places new items where the list has them', () => {
+    expect(mergeLeaving(shown(a, b), [d, a, b]).map((e) => e.item.id)).toEqual(['d', 'a', 'b']);
+  });
+  it('handles an add and a removal together', () => {
+    expect(mergeLeaving(shown(a, b, c), [d, a, c]).map((e) => `${e.item.id}${e.leaving ? '-' : ''}`)).toEqual(['d', 'a', 'b-', 'c']);
+  });
+  it('brings back an item that was leaving', () => {
+    const leaving = [{ item: a, leaving: true }, { item: b, leaving: false }];
+    expect(mergeLeaving(leaving, [a, b]).every((e) => !e.leaving)).toBe(true);
   });
 });

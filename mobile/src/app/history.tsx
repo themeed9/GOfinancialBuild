@@ -6,10 +6,12 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { AppText } from '@/components/AppText';
 import { ChevronIcon, PlusIcon } from '@/components/icons';
 import { ScreenHeader } from '@/components/ScreenHeader';
+import { ListItem, useLeavingList, useReduceMotion, useScreenFocused } from '@/components/motion';
 import { TransactionRow } from '@/components/TransactionRow';
 import { addDays, startOfDay } from '@/core/dates';
 import { formatMoney } from '@/core/money';
 import { spentInRange } from '@/core/summaries';
+import type { Transaction } from '@/core/types';
 import { useAppData } from '@/state/AppDataProvider';
 import { useNow } from '@/state/useNow';
 import { useTheme } from '@/theme';
@@ -58,17 +60,8 @@ export default function HistoryScreen() {
           </Pressable>
         </View>
 
-        {entries.length === 0 ? (
-          <AppText variant="bodyMedium" color="onSurfaceVariant" style={{ textAlign: 'center', paddingVertical: theme.spacing['2xl'] }}>
-            No entries on this day.
-          </AppText>
-        ) : (
-          <View style={{ gap: theme.spacing.sm }}>
-            {entries.map((t) => (
-              <TransactionRow key={t.id} transaction={t} locale={settings.locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
-            ))}
-          </View>
-        )}
+        {/* One list per day, so changing day swaps rows at once; only adds and deletes animate. */}
+        <DayEntries key={day} entries={entries} locale={settings.locale} />
         {/* Forgot something? Log it on this day. */}
         <Pressable
           onPress={() => router.push({ pathname: '/add', params: { day: String(day) } })}
@@ -82,6 +75,29 @@ export default function HistoryScreen() {
         </Pressable>
       </ScrollView>
     </SafeAreaView>
+  );
+}
+
+function DayEntries({ entries, locale }: { entries: Transaction[]; locale: string }) {
+  const theme = useTheme();
+  const list = useLeavingList(entries);
+  const focused = useScreenFocused();
+  const reduce = useReduceMotion();
+  if (list.shown.length === 0) {
+    return (
+      <AppText variant="bodyMedium" color="onSurfaceVariant" style={{ textAlign: 'center', paddingVertical: theme.spacing['2xl'] }}>
+        No entries on this day.
+      </AppText>
+    );
+  }
+  return (
+    <View style={{ gap: theme.spacing.sm }}>
+      {list.shown.map(({ item: t, leaving }) => (
+        <ListItem key={t.id} appear={list.isNew(t.id)} leaving={leaving} focused={focused} reduce={reduce} gap={theme.spacing.sm} onLeft={() => list.onLeft(t.id)}>
+          <TransactionRow transaction={t} locale={locale} onEdit={(tx) => router.push({ pathname: '/transaction/[id]', params: { id: tx.id } })} />
+        </ListItem>
+      ))}
+    </View>
   );
 }
 
