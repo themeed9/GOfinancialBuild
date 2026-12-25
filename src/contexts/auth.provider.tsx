@@ -133,7 +133,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         // Network error — fallback to local auth
       } else if (err instanceof Error) {
         if (err.message.toLowerCase().includes('already exists')) {
-          throw new Error('This email has already been used');
+          throw new Error('This email has already been used', { cause: err });
         }
         // API/validation error — surface the reason to the user
         throw err;

@@ -53,7 +53,11 @@ export default function Dashboard({ transactions, currency, onCurrencyChange, bu
 
   const { user: authUser } = useAuth();
 
-  useEffect(() => {
+  // Fill in name and email from the signed-in account, once per account change
+  // (during render rather than in an effect, so there is no extra render pass).
+  const [syncedAuthUser, setSyncedAuthUser] = useState<typeof authUser | null>(null);
+  if (authUser !== syncedAuthUser) {
+    setSyncedAuthUser(authUser);
     if (authUser && (authUser.name || authUser.email)) {
       setUser(prev => {
         const updates: Partial<User> = {};
@@ -65,7 +69,7 @@ export default function Dashboard({ transactions, currency, onCurrencyChange, bu
         return updated;
       });
     }
-  }, [authUser]);
+  }
 
   const updateUser = useCallback((updates: Partial<User>) => {
     setUser((prev) => {

@@ -65,7 +65,7 @@ function App() {
   const handleOnboardingDone = useCallback(() => {
     setFirstRun('username');
   }, []);
-  const handleUsernameDone = useCallback((_username: string) => {
+  const handleUsernameDone = useCallback(() => {
     setFirstRun('budget');
   }, []);
   const handleBudgetDone = useCallback((amount: number, period: BudgetPeriod) => {
